@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'minha-comissao-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}1.5.3-34-7a8cf122d6b0`;
+const CACHE_NAME = `${CACHE_PREFIX}1.5.4-35-2cc1d719baf1`;
 const OFFLINE_URL = 'offline.html';
 
 self.addEventListener('install', (event) => {
@@ -28,14 +28,24 @@ self.addEventListener('activate', (event) => {
           .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate') return;
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(OFFLINE_URL))
-  );
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const app = new URL(self.registration.scope);
+  const url = new URL(request.url);
+  if (url.origin !== app.origin || !url.pathname.startsWith(app.pathname)) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request, {cache: 'no-cache'}).catch(() =>
+      caches.open(CACHE_NAME).then((cache) => cache.match(OFFLINE_URL))
+    ));
+    return;
+  }
+  const name = url.pathname.slice(app.pathname.length);
+  if (['flutter_bootstrap.js', 'flutter.js', 'main.dart.js', 'version.json'].includes(name)) {
+    event.respondWith(fetch(request, {cache: 'no-cache'}));
+  }
 });
