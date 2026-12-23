@@ -42,9 +42,22 @@
 <body>
   <main>
     <div aria-hidden="true" style="font-size:52px">☁️</div>
-    <h1>Você está sem internet</h1>
-    <p>A versão Web não salva lançamentos offline. Conecte-se novamente para entrar e sincronizar seus dados com segurança.</p>
+    <h1 id="status-title">Não foi possível acessar o aplicativo</h1>
+    <p id="status-message">O aplicativo Web precisa de conexão com o servidor para abrir.</p>
     <button onclick="location.reload()">Tentar novamente</button>
   </main>
+  <script>
+    function showConnectionStatus() {
+      const online = navigator.onLine;
+      document.getElementById('status-title').textContent = online
+        ? 'Servidor temporariamente inacessível' : 'Você está sem internet';
+      document.getElementById('status-message').textContent = online
+        ? 'O navegador tem conexão de rede, mas não conseguiu abrir esta página. Tente novamente.'
+        : 'Reconecte-se para abrir a versão Web. Os lançamentos exigem acesso ao servidor.';
+    }
+    showConnectionStatus();
+    window.addEventListener('online', showConnectionStatus);
+    window.addEventListener('offline', showConnectionStatus);
+  </script>
 </body>
 </html>
