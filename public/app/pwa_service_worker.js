@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'minha-comissao-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}1.5.5-36-d3d38d6e912a`;
+const CACHE_NAME = `${CACHE_PREFIX}1.5.6-37-ff59859c5221`;
 const OFFLINE_URL = 'offline.html';
 
 self.addEventListener('install', (event) => {
